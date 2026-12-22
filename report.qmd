@@ -1,0 +1,39 @@
+---
+title: "MLB payroll and team batting average"
+subtitle: "Nine seasons from 1990 to 1999, excluding 1994"
+author: Brendan Peery
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| output: false
+source("analysis.R")
+```
+
+## Would two teams batting .260 and .270 have similar payrolls?
+
+Within a season, the estimated difference was **$`r round(results[2,1],2)` million** in favor of the higher batting average. The pooled model explained `r round(100*summary(pooled)$r.squared,1)`% of payroll variation.
+
+![Team-seasons and estimates for ten batting-average points](payroll.png)
+
+## Model comparison
+
+The response is total listed player salary in millions of nominal dollars. The predictor is batting average minus .260, multiplied by 100. A one-unit change represents .010. The models add season indicators, then franchise indicators. Intervals use a CR1 correction with a t reference distribution and 29 degrees of freedom.
+
+```{r}
+knitr::kable(results,digits=2,col.names=c("Difference ($M)","Lower 95%","Upper 95%"))
+```
+
+## How payroll changed across the sample
+
+```{r}
+by_year <- aggregate(cbind(millions, BA) ~ yearID, d, mean)
+by_year$teams <- as.integer(table(d$yearID))
+knitr::kable(by_year,digits=c(0,2,3,0),col.names=c("Season","Mean salary total ($M)","Mean team BA","Teams"))
+```
+
+## Interpretation
+
+The Lahman Teams and Salaries tables replace the original payroll series after an audit found discrepancies between amounts and ranks. Franchise adjustments account for persistent differences, but rosters, pitching and contract timing can still affect the comparison. These observational models do not identify a causal effect.

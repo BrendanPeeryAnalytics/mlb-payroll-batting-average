@@ -1,0 +1,43 @@
+# Did better-hitting MLB teams spend more?
+
+**Brendan Peery** · Applied statistics · 250 team-seasons across 30 franchises
+
+A team batting .270 had an estimated **$3.14 million higher payroll** than a team batting .260 in the same season. Pooling all nine seasons gave a larger estimate of $5.36 million. The comparison changes because both salaries and the hitting environment varied across years.
+
+![Scatterplot of payroll and batting average with a pooled regression line. Estimated payroll differences decline from $5.36M to $3.14M to $2.43M as adjustments are added.](payroll.png)
+
+## Three ways to compare teams
+
+Each row estimates the payroll difference associated with ten batting-average points (.010). The orange line is the pooled fit. Intervals allow observations from the same franchise to be correlated across years.
+
+| Comparison | Estimated difference | Approximate 95% interval |
+| --- | ---: | ---: |
+| All team-seasons pooled | +$5.36M | $3.11M to $7.61M |
+| Allow each season its own baseline | +$3.14M | $0.90M to $5.37M |
+| Allow each season and franchise its own baseline | +$2.43M | $0.37M to $4.49M |
+
+Batting average alone explained **17.4%** of the variation in payroll in the pooled model. Teams with similar batting averages often spent very different amounts. Payroll also pays for pitching and defense, and contracts can predate the performance measured here. These comparisons cannot tell us what a team would gain by spending more.
+
+## How the data changed
+
+The original course project combined [Baseball Reference batting tables](https://www.baseball-reference.com/leagues/majors/1990.shtml) and [Fueled by Sports payroll tables](https://www.fueledbysports.com/mlb-payroll-1984-1999/). The saved file reproduced a pooled slope of **$4.46M** per .010. An audit found 45 adjacent pairs where the lower-ranked team had the larger payroll. That flags inconsistencies without identifying which amounts are wrong.
+
+For this portfolio edition, every batting average matched hits divided by at-bats rounded to three decimals. I retained the same 250 team-seasons from 1990–1999, excluding 1994 as in the original sample. I rebuilt payroll as the sum of listed player salaries using the Lahman [Teams](https://cdalzell.github.io/Lahman/reference/Teams.html) and [Salaries](https://cdalzell.github.io/Lahman/reference/Salaries.html) tables. This measure uses nominal dollars and may differ from other payroll definitions. The change in estimates cannot be attributed solely to data errors.
+
+## Run the analysis
+
+Run these commands in R from the repository root. The Lahman package supplies the data locally. No separate CSV download is needed.
+
+```r
+install.packages("Lahman")  # once, if needed
+source("analysis.R")
+results
+head(d)
+```
+
+- [build.R](build.R) aggregates salaries, joins team statistics by season and team ID, and checks completeness and uniqueness.
+- [analysis.R](analysis.R) fits three linear models, computes franchise-clustered intervals and redraws the figure.
+- [report.qmd](report.qmd) renders an HTML report with Quarto and knitr.
+- [audit.R](audit.R) optionally compares the original course CSV against the rebuild. It requires the local file path in MLB_ORIGINAL. The original CSV is excluded from the public analysis.
+
+Tested with Lahman 14.0-0. The original question, data collection and simple regression are from Brendan Peery's coursework. The data audit, alternative salary series, adjusted models, chart and documentation are AI-assisted portfolio additions.
