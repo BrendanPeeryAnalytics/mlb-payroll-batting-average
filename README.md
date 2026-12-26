@@ -1,5 +1,21 @@
 # Did better-hitting MLB teams spend more?
 
+## Reproduce the full workflow
+
+[Original regression and charts](course-study.qmd) · [Archived team data](MLB.csv) · [Collection and merge appendix](collect.R)
+
+Install tidyverse, rvest, kableExtra, scales, knitr and Lahman. From the repository root run:
+
+    quarto render course-study.qmd --to html
+    Rscript audit.R
+    Rscript analysis.R
+
+The first command uses the archived input. The second checks it against Lahman and the third fits the revised models. The original CSV is supplied for audit only. It contains payroll inconsistencies. The archived report retains the analysis code with presentation fixes and updated interpretation.
+
+The historical collection appendix is optional. Its page layouts, table indexes and original currency conversion need review before reuse. It writes refreshed-MLB.csv separately. Earlier working scripts are [batting tables](Averages_data.R), [salary tables](Payroll_Data.R) and [team-name reconciliation](Combined_Data_Proj3.R). They share objects in an R session. The saved CSV is the stable path for reproducing the historical model.
+
+## Project overview
+
 **Brendan Peery** · Applied statistics · 250 team-seasons across 30 franchises
 
 A team batting .270 had an estimated **$3.14 million higher payroll** than a team batting .260 in the same season. Pooling all nine seasons gave a larger estimate of $5.36 million. The comparison changes because both salaries and the hitting environment varied across years.
@@ -38,6 +54,6 @@ head(d)
 - [build.R](build.R) aggregates salaries, joins team statistics by season and team ID, and checks completeness and uniqueness.
 - [analysis.R](analysis.R) fits three linear models, computes franchise-clustered intervals and redraws the figure.
 - [report.qmd](report.qmd) renders an HTML report with Quarto and knitr.
-- [audit.R](audit.R) optionally compares the original course CSV against the rebuild. It requires the local file path in MLB_ORIGINAL. The original CSV is excluded from the public analysis.
+- [audit.R](audit.R) optionally compares the original course CSV against the rebuild. It defaults to MLB.csv or accepts a custom path in MLB_ORIGINAL. The original CSV is included for audit only.
 
 Tested with Lahman 14.0-0. The original question, data collection and simple regression are from Brendan Peery's coursework. The data audit, alternative salary series, adjusted models, chart and documentation are AI-assisted portfolio additions.

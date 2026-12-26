@@ -1,0 +1,208 @@
+---
+title: "Archived MLB regression and plots"
+format: html
+---
+
+## Load Packages
+
+```{R}
+#| echo:  false
+
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+library(rvest)
+library(stringr)
+library(tidyr)
+library(ggplot2)
+library(kableExtra)
+library(scales)
+MLB_Joined <- readr::read_csv("MLB.csv")
+MLB_Joined <- MLB_Joined %>%
+  mutate(Rank = as.numeric(Rank))
+
+```
+
+## My Analysis
+
+I am a baseball fan, I have been my whole life. I follow what news for what trades are happening, and keeping up with the stars of the league. In baseball, especially in the majors, some teams will pay above and beyond for players just so they can have a "better" team. There's a phrase in baseball culture "You pay for championships". Or the better the batters you get, the better team you have.
+
+Being curious I designed a simple linear regression test to test if there is a positive relationship between team batting average and team payroll in the Major leagues.
+
+This historical analysis excludes 1994. The original payroll column has rank conflicts. Use the separate Lahman analysis for the revised estimates.
+
+## Hypotheses
+
+There is no linear relationship between batting average and team payroll in major league baseball
+
+$$
+H_0:\ \beta_1 = 0
+$$ There is a linear relationship between batting average and team payroll in major league baseball
+
+$$
+H_a:\ \beta_1 \ne 0
+$$
+
+## Linear Relationship Model Calculations
+
+```{r}
+
+Better_BA_100<- lm(Payroll ~ BA_100, data = MLB_Joined)
+
+summary(Better_BA_100)
+
+confint(Better_BA_100) #our cofidence interval clacuations 
+
+```
+
+## Conclusions:
+
+The slope measures the association in nominal dollars per .010 higher batting average. See the model output for the interval. These figures reproduce the original CSV and do not establish causation.
+
+## Top 10 Batting Averages (AI - Assisted)
+
+```{r}
+
+#Chatgpt decided to use kaggleExtra 
+#AI used to style the table (ChatGPT, 10 Dec 2025); major edits: selected columns (Team, Payroll, Rank, BA, Year, BA_100), sorted by BA, formatted payroll as dollars, added grouped header, and added explanatory footnote.*
+
+# AI-SOURCE: ChatGPT (Dec 10, 2025)
+# Prompt summary: "Use kableExtra to create a styled table from MLB_Joined showing
+# the top 10 teams by batting average along with payroll, rank, year, and BA_100.
+# Include caption, grouped headers, number formatting, and a footnote."
+# Your edits: Adjusted which columns to display, tweaked the caption wording, changed BA/BA_100 rounding, and verified ordering of teams by BA.
+
+MLB_Joined %>%
+  select(Team, Payroll, Rank, BA, Year, BA_100) %>% 
+  arrange(desc(BA)) %>%       # Best batting averages first 
+  slice_head(n = 10) %>%
+  mutate(
+    Payroll = dollar(Payroll, accuracy = 1),
+    BA = round(BA, 3),
+    BA_100 = round(BA_100, 1)
+  ) %>%
+  kbl(
+    caption = "Top 10 MLB Teams by Batting Average and Payroll",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Times") %>%
+  add_header_above(c(" " = 1, "Financials" = 1, "Team Batting & Ranking" = 4)) %>%
+  footnote(
+    general = "Payroll displayed in USD; BA is decimal; BA_100 scaled ×100.",
+    general_title = ""
+  )
+
+```
+
+## GG Plots
+
+AI was used to style this table
+
+```{r}
+#AI used to design the ggplot figure (ChatGPT, 10 Dec 2025); major edits: choice of variables, smoothing line, color mapping by year, and theme customization.
+# AI-SOURCE: ChatGPT (Dec 10, 2025)
+# Prompt summary: "Create a ggplot using MLB_Joined with at least two variables and
+# one enhancement (color/facets/smoothing), plus clear labels and theme."
+# Your edits: Adjusted colors, changed title/subtitle wording, filtered to selected years.
+
+MLB_Joined %>%
+  ggplot(aes(x = BA, y = Payroll, color = factor(Year))) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 0.3) +
+  scale_y_continuous(labels = dollar_format(prefix = "$", big.mark = ",", accuracy = 1)) +
+  labs(
+    title = "Team Payroll vs. Batting Average",
+    x = "Team Batting Average (BA)",
+    y = "Team Payroll (USD)",
+    color = "Season Year"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(margin = margin(b = 8)),
+    legend.position = "bottom"
+  )
+```
+
+#GG plot - My own
+
+```{r}
+
+
+#No AI assistance was used for this figure
+
+MLB_Joined <- MLB_Joined %>%
+  mutate(Rank = as.numeric(Rank))
+
+ggplot(MLB_Joined, aes(x = BA, y = Rank, color = Payroll))+
+  geom_point(size = 3, alpha = 0.5) + 
+  scale_y_reverse(breaks = 1:30)+
+  scale_color_gradient(guide = "legend", low = "blue", high = "red", 
+  labels = scales::dollar_format(prefix = "$", big.mark = ",", accuracy = 1)
+  ) +
+  labs(
+    title = "Batting Average v.s Team Payroll", 
+    x = "Batting Average (BA)", 
+    y = "Team Rank (based off of payroll)", 
+    color = "Payroll"
+  )
+
+
+```
+
+# Additional AI Contribution
+
+1.  Reusable theme/helper
+
+```{r}
+
+# AI-SOURCE: ChatGPT (Dec 10, 2025)
+# Prompt summary: Okay Chat let's get creative Reusable theme/helper: Use AI to draft a small ggplot2 theme function (e.g.,theme stat250()) or a short formatting helper that you then apply in your figure or table.
+
+
+theme_brendan <- function(base_size = 12, base_family = "sans") {
+  theme_minimal(base_size = base_size, base_family = base_family) +
+    theme(
+      plot.title = element_text(face = "bold", size = base_size + 4, hjust = 0.5),
+      plot.subtitle = element_text(size = base_size + 1, hjust = 0.5, margin = margin(b = 8)),
+      axis.title = element_text(face = "bold"),
+      axis.text = element_text(color = "gray20"),
+      legend.position = "right",
+      legend.title = element_text(face = "bold"),
+      panel.grid.minor = element_blank(),
+      panel.grid.major.x = element_blank(),
+      plot.caption = element_text(size = base_size - 2, color = "gray40")
+    )
+}
+
+
+
+
+```
+
+2.  Applied to my GG Plot
+
+```{R}
+
+MLB_Joined <- MLB_Joined %>%
+  mutate(Rank = as.numeric(Rank))
+
+ggplot(MLB_Joined, aes(x = BA, y = Rank, color = Payroll))+
+  geom_point(size = 3, alpha = 0.5) + 
+  scale_y_reverse(breaks = 1:30)+
+  scale_color_gradient(guide = "legend", low = "blue", high = "red", 
+  labels = scales::dollar_format(prefix = "$", big.mark = ",", accuracy = 1)
+  ) +
+  labs(
+    title = "Batting Average v.s Team Payroll", 
+    x = "Batting Average (BA)", 
+    y = "Team Rank (based off of payroll)", 
+    color = "Payroll"
+  )+
+  theme_brendan()
+
+
+```
+
+
+The original collection code is in collect.R. The chart formatting used AI assistance.
