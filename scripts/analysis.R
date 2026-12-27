@@ -1,4 +1,4 @@
-source("build.R")
+source("scripts/build.R")
 pooled <- lm(millions ~ points10,d)
 within_year <- lm(millions ~ points10 + factor(yearID),d)
 within_team <- lm(millions ~ points10 + factor(yearID) + factor(franchID),d)
@@ -62,9 +62,9 @@ draw <- function() {
   label(92,5.8,"95% intervals clustered by franchise",.9)
 }
 if (requireNamespace("ragg",quietly=TRUE)) {
-  ragg::agg_png("payroll.png",2100,1230,res=160)
+  ragg::agg_png("figures/payroll.png",2100,1230,res=160)
 } else {
-  png("payroll.png",width=2100,height=1230,res=160)
+  png("figures/payroll.png",width=2100,height=1230,res=160)
 }
 draw()
 invisible(dev.off())
