@@ -1,0 +1,24 @@
+# R sessions and editor state
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+.DS_Store
+*~
+*.tmp
+*.swp
+
+# Generated outputs and caches
+/run-*/
+/refresh/
+refreshed-MLB.csv
+.quarto/
+*_cache/
+/reports/*.html
+/reports/*.pdf
+/reports/*_files/
+
+# Local inputs, not for publication
+/private/
+/data/raw/
