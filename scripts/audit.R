@@ -1,6 +1,6 @@
 # Optional comparison with the original course file. Never overwrites it.
-source("build.R")
-original <- read.csv(Sys.getenv("MLB_ORIGINAL", "MLB.csv"))
+source("scripts/build.R")
+original <- read.csv(Sys.getenv("MLB_ORIGINAL", "data/MLB.csv"))
 stopifnot(nrow(original)==250,!anyDuplicated(original[c("Year","Team")]))
 matched <- merge(original,d,by.x=c("Team","Year"),by.y=c("name","yearID"))
 stopifnot(nrow(matched)==250,all(round(matched$BA.x,3)==matched$BA.y))
