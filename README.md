@@ -14,17 +14,17 @@ The first run needs internet access for missing R packages. Source builds may re
 
 ## Reproduce the full workflow
 
-[Original regression and charts](course-study.qmd) · [Archived team data](MLB.csv) · [Collection and merge appendix](collect.R)
+[Original regression and charts](reports/course-study.qmd) · [Archived team data](data/MLB.csv) · [Collection and merge appendix](scripts/collect.R)
 
 Install tidyverse, rvest, kableExtra, scales, knitr and Lahman. From the repository root run:
 
-    quarto render course-study.qmd --to html
-    Rscript audit.R
-    Rscript analysis.R
+    quarto render reports/course-study.qmd --to html
+    Rscript scripts/audit.R
+    Rscript scripts/analysis.R
 
 The first command uses the archived input. The second checks it against Lahman and the third fits the revised models. The original CSV is supplied for audit only. It contains payroll inconsistencies. The archived report retains the analysis code with presentation fixes and updated interpretation.
 
-The historical collection appendix is optional. Its page layouts, table indexes and original currency conversion need review before reuse. It writes refreshed-MLB.csv separately. Earlier working scripts are [batting tables](Averages_data.R), [salary tables](Payroll_Data.R) and [team-name reconciliation](Combined_Data_Proj3.R). They share objects in an R session. The saved CSV is the stable path for reproducing the historical model.
+The historical collection appendix is optional. Its page layouts, table indexes and original currency conversion need review before reuse. It writes refresh/refreshed-MLB.csv separately. Earlier working scripts are [batting tables](scripts/Averages_data.R), [salary tables](scripts/Payroll_Data.R) and [team-name reconciliation](scripts/Combined_Data_Proj3.R). They share objects in an R session. The saved CSV is the stable path for reproducing the historical model.
 
 ## Project overview
 
@@ -32,7 +32,7 @@ The historical collection appendix is optional. Its page layouts, table indexes 
 
 A team batting .270 had an estimated **$3.14 million higher payroll** than a team batting .260 in the same season. Pooling all nine seasons gave a larger estimate of $5.36 million. The comparison changes because both salaries and the hitting environment varied across years.
 
-![Scatterplot of payroll and batting average with a pooled regression line. Estimated payroll differences decline from $5.36M to $3.14M to $2.43M as adjustments are added.](payroll.png)
+![Scatterplot of payroll and batting average with a pooled regression line. Estimated payroll differences decline from $5.36M to $3.14M to $2.43M as adjustments are added.](figures/payroll.png)
 
 ## Three ways to compare teams
 
@@ -58,14 +58,14 @@ Run these commands in R from the repository root. The Lahman package supplies th
 
 ```r
 install.packages("Lahman")  # once, if needed
-source("analysis.R")
+source("scripts/analysis.R")
 results
 head(d)
 ```
 
-- [build.R](build.R) aggregates salaries, joins team statistics by season and team ID, and checks completeness and uniqueness.
-- [analysis.R](analysis.R) fits three linear models, computes franchise-clustered intervals and redraws the figure.
-- [report.qmd](report.qmd) renders an HTML report with Quarto and knitr.
-- [audit.R](audit.R) optionally compares the original course CSV against the rebuild. It defaults to MLB.csv or accepts a custom path in MLB_ORIGINAL. The original CSV is included for audit only.
+- [build.R](scripts/build.R) aggregates salaries, joins team statistics by season and team ID, and checks completeness and uniqueness.
+- [analysis.R](scripts/analysis.R) fits three linear models, computes franchise-clustered intervals and redraws the figure.
+- [report.qmd](reports/report.qmd) renders an HTML report with Quarto and knitr.
+- [audit.R](scripts/audit.R) optionally compares the original course CSV against the rebuild. It defaults to data/MLB.csv or accepts a custom path in MLB_ORIGINAL. The original CSV is included for audit only. See the [data dictionary](data/README.md) for definitions, provenance and limitations.
 
 Tested with Lahman 14.0-0. The original question, data collection and simple regression are from Brendan Peery's coursework. The data audit, alternative salary series, adjusted models, chart and documentation are AI-assisted portfolio additions.
