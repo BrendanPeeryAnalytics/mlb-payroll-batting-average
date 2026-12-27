@@ -453,7 +453,8 @@ MLB_Joined <- Payroll_Combined %>%
   mutate(BA_100 = BA * 100)
 
 
-write_csv(MLB_Joined, file = "refreshed-MLB.csv")
+dir.create("refresh", showWarnings=FALSE)
+write_csv(MLB_Joined, file = "refresh/refreshed-MLB.csv")
 
 
 

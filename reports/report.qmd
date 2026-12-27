@@ -8,15 +8,20 @@ execute:
 ---
 
 ```{r}
+#| include: false
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r}
 #| output: false
-source("analysis.R")
+source("scripts/analysis.R")
 ```
 
 ## Would two teams batting .260 and .270 have similar payrolls?
 
 Within a season, the estimated difference was **$`r round(results[2,1],2)` million** in favor of the higher batting average. The pooled model explained `r round(100*summary(pooled)$r.squared,1)`% of payroll variation.
 
-![Team-seasons and estimates for ten batting-average points](payroll.png)
+![Team-seasons and estimates for ten batting-average points](../figures/payroll.png)
 
 ## Model comparison
 

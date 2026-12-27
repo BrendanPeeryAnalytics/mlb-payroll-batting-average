@@ -3,6 +3,11 @@ title: "Archived MLB regression and plots"
 format: html
 ---
 
+```{r}
+#| include: false
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
 ## Load Packages
 
 ```{R}
@@ -17,7 +22,7 @@ library(tidyr)
 library(ggplot2)
 library(kableExtra)
 library(scales)
-MLB_Joined <- readr::read_csv("MLB.csv")
+MLB_Joined <- readr::read_csv("data/MLB.csv")
 MLB_Joined <- MLB_Joined %>%
   mutate(Rank = as.numeric(Rank))
 

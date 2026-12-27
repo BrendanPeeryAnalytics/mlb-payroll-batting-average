@@ -2,7 +2,7 @@
 options(warn=1)
 if (is.na(getOption("repos")["CRAN"]) || !nzchar(getOption("repos")["CRAN"]) || getOption("repos")["CRAN"] == "@CRAN@")
   options(repos=c(CRAN="https://cloud.r-project.org"))
-inputs <- c("report.qmd", "analysis.R", "build.R", "audit.R", "MLB.csv", "course-study.qmd")
+inputs <- c("reports/report.qmd", "scripts/analysis.R", "scripts/build.R", "scripts/audit.R", "data/MLB.csv", "reports/course-study.qmd")
 stopifnot(all(file.exists(c(inputs, "renv.lock"))))
 quarto <- Sys.which("quarto")
 if (!nzchar(quarto)) {
@@ -35,12 +35,15 @@ Sys.setenv(R_LIBS=paste(.libPaths(),collapse=.Platform$path.sep))
 Sys.unsetenv(c("HOUSING_PRIVATE_DIR","MLB_ORIGINAL"))
 # A new directory prevents stale charts or reports from passing the checks.
 out <- tempfile("run-",tmpdir=getwd())
-stopifnot(dir.create(out), all(file.copy(inputs,out)))
+stopifnot(dir.create(out))
+for (d in unique(dirname(inputs))) dir.create(file.path(out,d), recursive=TRUE, showWarnings=FALSE)
+stopifnot(all(file.copy(inputs,file.path(out,inputs))))
+stopifnot(dir.create(file.path(out,"figures")))
 setwd(out)
-source("analysis.R")
+source("scripts/analysis.R")
 stopifnot(nrow(d) == 250, all(round(results[,1],2) == c(5.36,3.14,2.43)),
           all(round(results[2,2:3],2) == c(0.90,5.37)))
-source("audit.R")
+source("scripts/audit.R")
 stopifnot(sum(inversions) == 45, round(coef(old)[2],2) == 4.46)
 for (doc in grep("[.]qmd$",inputs,value=TRUE)) {
   status <- system2(quarto,c("render",doc,"--to","html"))
@@ -49,7 +52,7 @@ for (doc in grep("[.]qmd$",inputs,value=TRUE)) {
             !any(grepl('class="cell-output-error',readLines(html,warn=FALSE),fixed=TRUE)))
 }
 
-plots <- c("payroll.png")
+plots <- c("figures/payroll.png")
 stopifnot(all(file.exists(plots)), all(file.size(plots)>0))
 writeLines(capture.output(sessionInfo()),"session-info.txt")
 cat("Published results verified. Reports and figures are in ",getwd(),"\n",sep="")
